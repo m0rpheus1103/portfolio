@@ -816,20 +816,83 @@
 
 <style>
 @view-transition { navigation: auto; }
-@media (max-width: 600px) {
-    .switch-video {
-      top: auto;
-      left: 16px;
-      bottom: 16px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      writing-mode: horizontal-tb;
-      transform: none;
-      font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
-    }
-    .switch-video:hover { padding: 10px 18px; }
+
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 3px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* TAMPILAN PC (DEFAULT) */
+.switch-video {
+  position: fixed;
+  left: 0;
+  top: 45%;
+  z-index: 200;
+  padding: 18px 9px;
+  border-radius: 10px 0 0 10px;
+  background: #2a5c45;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  transition: padding 0.2s, background 0.2s;
+  box-shadow: -2px 2px 10px rgba(0,0,0,0.1);
+}
+
+.switch-video:hover {
+  padding-right: 16px;
+  background: #1f4634;
+}
+
+/* TAMPILAN MOBILE (MELAYANG DI KANAN ATAS) */
+@media (max-width: 768px) {
+  .switch-video {
+    /* Reset posisi kiri & rotasi vertikal */
+    left: auto;
+    writing-mode: horizontal-tb;
+    transform: none;
+    
+    /* Posisikan melayang di kanan atas (sejajar navbar) */
+    top: 12px;
+    right: 5vw;
+    padding: 7px 14px;
+    border-radius: 99px;
+    font-size: 0.78rem;
+    box-shadow: 0 2px 8px rgba(42, 92, 69, 0.25);
   }
+
+  .switch-video:hover {
+    padding: 7px 14px;
+  }
+}
+
+.project-card { transition: background .2s, box-shadow .25s; }
+.project-card:hover { box-shadow: inset 0 4px 0 var(--accent); }
+.role-tag, .pill { transition: translate .2s; }
+.role-tag:hover { translate: 8px 0; }
+.pill:hover { translate: 0 -3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stat-item, .role-tag { animation: fadeUp .7s ease backwards; }
+  .stat-item:nth-child(1) { animation-delay: .3s; }
+  .stat-item:nth-child(2) { animation-delay: .4s; }
+  .stat-item:nth-child(3) { animation-delay: .5s; }
+  .stat-item:nth-child(4) { animation-delay: .6s; }
+  .role-tag:nth-child(1) { animation-delay: .7s; }
+  .role-tag:nth-child(2) { animation-delay: .8s; }
+
+  .reveal { opacity: 0; }
+  .reveal.show { opacity: 1; animation: fadeUp .8s ease; }
+}
 </style>
 <a class="switch-video" href="/video/">Video editor</a>
 
