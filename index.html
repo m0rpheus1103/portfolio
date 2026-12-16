@@ -817,12 +817,21 @@
  <style>
 @view-transition { navigation: auto; }
 .switch-video {
-  position: fixed; left: 0; top: 45%; z-index: 999;
-  writing-mode: vertical-rl; transform: rotate(180deg);
-  padding: 18px 9px; border-radius: 10px 0 0 10px;
-  background: #2a5c45; color: #fff;
-  font-weight: 600; text-decoration: none;
+  position: fixed;
+  left: 0; 
+  top: 45%; 
+  z-index: 10;
+  padding: 18px 9px;
+  border-radius: 10px 0 0 10px;
+  background: #2a5c45;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  writing-mode: vertical-rl; 
+  transition: padding .2s;
+  transform: rotate(180deg);  
 }
+.switch-video:hover { padding-right: 16px; }
 </style>
 <a class="switch-video" href="/video/">Video editor</a>
 
