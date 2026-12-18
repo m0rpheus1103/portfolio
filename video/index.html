@@ -12,6 +12,7 @@
       color-scheme: dark;
       --bg: #111829;
       --card: #1b243a;
+      --card-2: #26314d;
       --text: #eef1f7;
       --muted: #a7b1c6;
       --accent: #ffc247;
@@ -70,13 +71,30 @@
       transform: scaleX(0);
     }
 
+    /* ===== Judul: text reveal per kata + shimmer ===== */
+    .w {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+      padding-bottom: .12em;
+      margin-bottom: -.12em;
+    }
+    .i { display: inline-block; }
+    .w:last-child .i {
+      background: linear-gradient(100deg, var(--text) 30%, var(--accent) 50%, var(--text) 70%) 0 0 / 250% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+
     /* ===== Timeline ===== */
     .timeline {
       position: relative;
       display: flex;
       gap: 3px;
       margin: 28px 0 48px;
-      padding-top: 8px;
+      padding: 8px 0 6px;
       border-top: 3px solid var(--accent);
       overflow-x: auto;
     }
@@ -97,6 +115,7 @@
       white-space: nowrap;
       text-overflow: ellipsis;
     }
+    .timeline span { transform-origin: left center; }
 
     /* ===== Kartu video ===== */
     .video {
@@ -108,29 +127,64 @@
       transition: opacity .7s, transform .7s, border-color .2s;
     }
     .video:hover { border-color: var(--accent); }
-    .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
-    .video div { padding: 20px; }
+    .video .info { padding: 20px; }
     .video p { margin: 0 0 10px; }
+
+    /* ===== Skeleton loader + reveal pemutar ===== */
+    .frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(100deg, var(--card) 30%, var(--card-2) 50%, var(--card) 70%) 0 0 / 250% 100%;
+    }
+    .vertical .frame { aspect-ratio: 9 / 16; }
+    .frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .js .frame iframe { opacity: 0; transition: opacity .6s; }
+    .js .frame.loaded iframe { opacity: 1; }
+    .frame.loaded { animation: none; }
 
     @media (min-width: 700px) {
       .vertical { display: grid; grid-template-columns: 260px 1fr; align-items: center; }
     }
-    .vertical iframe { aspect-ratio: 9 / 16; }
+
+    /* ===== Panah "learn more" di footer ===== */
+    .arrow { display: inline-block; transition: transform .25s; }
+    a:hover .arrow { transform: translateX(5px); }
 
     /* ===== Animasi ===== */
+    @keyframes word-up { from { transform: translateY(110%); } }
+    @keyframes shimmer { to { background-position: -150% 0; } }
+    @keyframes rise    { from { opacity: 0; transform: translateY(24px); } }
+    @keyframes cut-in  { from { opacity: 0; transform: translateX(-30px); } }
+    @keyframes pop {
+      0%   { opacity: 0; transform: scale(.4); }
+      60%  { opacity: 1; transform: scale(1.2); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
     @media (prefers-reduced-motion: no-preference) {
-      h1, .intro { animation: rise .8s ease both; }
-      .intro { animation-delay: .15s; }
+      .i { animation: word-up .8s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--n) * .12s); }
+      .w:last-child .i {
+        animation: word-up .8s cubic-bezier(.2, .8, .2, 1) backwards,
+                   shimmer 4s linear 1s infinite;
+        animation-delay: calc(var(--n) * .12s), 1s;
+      }
+      .intro { animation: rise .8s .3s ease both; }
 
       .timeline a { animation: cut-in .5s ease backwards; }
       .timeline a:nth-child(2) { animation-delay: .12s; }
       .timeline a:nth-child(3) { animation-delay: .24s; }
       .timeline a:nth-child(4) { animation-delay: .36s; }
+      .timeline span { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) .7s backwards; }
 
       .js .video:not(.show) { opacity: 0; transform: translateY(40px); }
+      .frame:not(.loaded) { animation: shimmer 1.6s linear infinite; }
     }
-    @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
-    @keyframes cut-in { from { opacity: 0; transform: translateX(-30px); } }
   </style>
 </head>
 
@@ -150,8 +204,10 @@
     </nav>
 
     <article class="video" id="dnl">
-      <iframe src="https://www.youtube.com/embed/4KOdzKQ6-6Y" title="DNL Esport Revealed" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div>
+      <div class="frame">
+        <iframe src="https://www.youtube.com/embed/4KOdzKQ6-6Y" title="DNL Esport Revealed" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="info">
         <h2>DNL Esport Revealed</h2>
         <p>A team introduction video with real-life footage, gameplay montage, subtitles, typography, and the main roster.</p>
         <small>2:36, 16:9, 1440p 60fps. Edited in CapCut.</small>
@@ -159,8 +215,10 @@
     </article>
 
     <article class="video vertical" id="timing">
-      <iframe src="https://www.youtube.com/embed/Xw1EQbhtdq8" title="TIMIIIIIING" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div>
+      <div class="frame">
+        <iframe src="https://www.youtube.com/embed/Xw1EQbhtdq8" title="TIMIIIIIING" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="info">
         <h2>TIMIIIIIING</h2>
         <p>A short comedy about Valorant timing, with subtitled teammate voice chat, stickers, and a “wasted” punchline.</p>
         <small>0:36, vertical, 1440×2560 120fps. Edited in CapCut.</small>
@@ -168,8 +226,10 @@
     </article>
 
     <article class="video" id="immo">
-      <iframe src="https://www.youtube.com/embed/dFhPp71IOMo" title="Immo" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div>
+      <div class="frame">
+        <iframe src="https://www.youtube.com/embed/dFhPp71IOMo" title="Immo" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="info">
         <h2>Immo</h2>
         <p>A gameplay montage with blur and color distortion effects.</p>
         <small>1:22, 16:9, 1440p 60fps. Edited in CapCut.</small>
@@ -177,8 +237,10 @@
     </article>
 
     <article class="video" id="chamber">
-      <iframe src="https://www.youtube.com/embed/aSWewNYlDrw" title="Chamber Edit" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-      <div>
+      <div class="frame">
+        <iframe src="https://www.youtube.com/embed/aSWewNYlDrw" title="Chamber Edit" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+      </div>
+      <div class="info">
         <h2>Chamber Edit</h2>
         <p>A short Valorant montage featuring one agent: Chamber.</p>
         <small>0:38, 16:9, 1440p 30fps. Edited in CapCut.</small>
@@ -187,13 +249,24 @@
 
     <footer>
       <p>
-        <a href="https://www.linkedin.com/in/danish-haikal-haholongan-64077a1bb" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://www.linkedin.com/in/danish-haikal-haholongan-64077a1bb" target="_blank" rel="noopener">LinkedIn <span class="arrow">→</span></a>
       </p>
       <small>Valorant is property of Riot Games. This portfolio is not affiliated with Riot Games.</small>
     </footer>
   </main>
 
   <script>
+    const motionOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    document.documentElement.classList.add('js');
+
+    // Judul muncul per kata (text reveal)
+    const h1 = document.querySelector('h1');
+    const title = h1.textContent.trim();
+    h1.setAttribute('aria-label', title);
+    h1.innerHTML = title.split(/\s+/)
+      .map((word, n) => `<span class="w" aria-hidden="true"><span class="i" style="--n:${n}">${word}</span></span>`)
+      .join(' ');
+
     // Kartu video muncul saat di-scroll
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -203,8 +276,27 @@
         }
       });
     });
-    document.documentElement.classList.add('js');
     document.querySelectorAll('.video').forEach((card) => observer.observe(card));
+
+    // Skeleton hilang dan pemutar muncul setelah video dimuat
+    document.querySelectorAll('.frame').forEach((frame) => {
+      const done = () => frame.classList.add('loaded');
+      frame.querySelector('iframe').addEventListener('load', done);
+      setTimeout(done, 6000); // cadangan kalau event load tidak datang
+    });
+
+    // 3D tilt pada blok timeline (hanya mouse)
+    if (motionOK && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll('.timeline a').forEach((link) => {
+        link.addEventListener('pointermove', (e) => {
+          const r = link.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - .5;
+          const y = (e.clientY - r.top) / r.height - .5;
+          link.style.transform = `perspective(500px) rotateX(${-y * 14}deg) rotateY(${x * 14}deg) translateY(-3px)`;
+        });
+        link.addEventListener('pointerleave', () => { link.style.transform = ''; });
+      });
+    }
 
     // Garis progres di atas layar
     const bar = document.querySelector('.progress');
